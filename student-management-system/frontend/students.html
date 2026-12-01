@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Students · Student Management System</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="students">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">SM</span><span>Student<br>Management</span></div>
+    <nav aria-label="Main">
+      <a class="nav-link" href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></a>
+      <a class="nav-link" href="students.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.8c2.2.7 3.6 2.5 4 5.2"/></svg><span>Students</span></a>
+    </nav>
+    <p class="sidebar-foot">Admin panel</p>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="topbar-title"><h1>Students</h1><p>Register, search and manage records</p></div>
+      <button class="btn btn-primary" id="add-btn" type="button">+ Add student</button>
+    </header>
+    <main class="content">
+      <section class="card toolbar" aria-label="Search and filters">
+        <div class="tool tool-search">
+          <label for="search">Search</label>
+          <input id="search" type="search" placeholder="Name or roll number" maxlength="100" autocomplete="off">
+        </div>
+        <div class="tool"><label for="filter-course">Course</label><select id="filter-course"></select></div>
+        <div class="tool"><label for="filter-year">Year</label><select id="filter-year"></select></div>
+        <div class="tool"><label for="filter-status">Status</label><select id="filter-status"></select></div>
+        <div class="tool"><label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="name_asc">Name (A–Z)</option>
+            <option value="name_desc">Name (Z–A)</option>
+            <option value="roll_asc">Roll number</option>
+            <option value="newest">Newest first</option>
+          </select>
+        </div>
+        <button class="btn" id="clear-filters" type="button">Clear</button>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Student records</h2><span class="count" id="result-count" role="status"></span></div>
+        <div class="state" id="loading"><span class="spinner"></span>Loading students…</div>
+        <div class="state state-column" id="empty" hidden>
+          <strong id="empty-title"></strong><p id="empty-text"></p>
+          <button class="btn btn-primary" id="empty-action" type="button"></button>
+        </div>
+        <div class="table-wrap" id="table-wrap" hidden>
+          <table>
+            <thead><tr><th>Student</th><th>Roll number</th><th>Course</th><th>Year / Sem</th><th>Phone</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="student-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <dialog class="modal" id="student-modal" aria-labelledby="modal-title">
+        <form id="student-form" novalidate>
+          <div class="modal-head">
+            <h2 id="modal-title">Add student</h2>
+            <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+          </div>
+          <div class="modal-body">
+            <p class="form-alert" id="form-alert" role="alert" hidden></p>
+            <fieldset id="form-fields">
+              <div class="form-grid">
+          <div class="field">
+            <label for="full_name">Full name <span class="req" aria-hidden="true">*</span></label>
+            <input id="full_name" name="full_name" type="text" required aria-describedby="full_name-error" maxlength="100" autocomplete="off">
+            <p class="field-error" id="full_name-error"></p>
+          </div>
+          <div class="field">
+            <label for="roll_number">Roll number <span class="req" aria-hidden="true">*</span></label>
+            <input id="roll_number" name="roll_number" type="text" required aria-describedby="roll_number-error" maxlength="20" autocomplete="off" placeholder="e.g. CS2023015">
+            <p class="field-error" id="roll_number-error"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email address <span class="req" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" required aria-describedby="email-error" maxlength="254" autocomplete="off">
+            <p class="field-error" id="email-error"></p>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number <span class="req" aria-hidden="true">*</span></label>
+            <input id="phone" name="phone" type="tel" required aria-describedby="phone-error" maxlength="20" autocomplete="off" placeholder="10-15 digits">
+            <p class="field-error" id="phone-error"></p>
+          </div>
+          <div class="field">
+            <label for="course">Course <span class="req" aria-hidden="true">*</span></label>
+            <select id="course" name="course" required aria-describedby="course-error"></select>
+            <p class="field-error" id="course-error"></p>
+          </div>
+          <div class="field">
+            <label for="branch">Branch <span class="req" aria-hidden="true">*</span></label>
+            <input id="branch" name="branch" type="text" required aria-describedby="branch-error" maxlength="80" placeholder="e.g. Computer Science">
+            <p class="field-error" id="branch-error"></p>
+          </div>
+          <div class="field">
+            <label for="year">Year <span class="req" aria-hidden="true">*</span></label>
+            <select id="year" name="year" required aria-describedby="year-error"></select>
+            <p class="field-error" id="year-error"></p>
+          </div>
+          <div class="field">
+            <label for="semester">Semester <span class="req" aria-hidden="true">*</span></label>
+            <select id="semester" name="semester" required aria-describedby="semester-error"></select>
+            <p class="field-error" id="semester-error"></p>
+          </div>
+          <div class="field">
+            <label for="gender">Gender <span class="req" aria-hidden="true">*</span></label>
+            <select id="gender" name="gender" required aria-describedby="gender-error"></select>
+            <p class="field-error" id="gender-error"></p>
+          </div>
+          <div class="field">
+            <label for="status">Status <span class="req" aria-hidden="true">*</span></label>
+            <select id="status" name="status" required aria-describedby="status-error"></select>
+            <p class="field-error" id="status-error"></p>
+          </div>
+          <div class="field field-wide">
+            <label for="address">Address <span class="req" aria-hidden="true">*</span></label>
+            <textarea id="address" name="address" rows="3" maxlength="300" required aria-describedby="address-error"></textarea>
+            <p class="field-error" id="address-error"></p>
+          </div>
+              </div>
+            </fieldset>
+          </div>
+          <div class="modal-foot">
+            <button class="btn" type="button" data-close>Cancel</button>
+            <button class="btn btn-primary" type="submit" id="save-btn">Save student</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="modal modal-small" id="view-modal" aria-labelledby="view-title">
+        <div class="modal-head"><h2 id="view-title">Student details</h2><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+        <div class="modal-body"><dl class="details" id="view-details"></dl></div>
+        <div class="modal-foot"><button class="btn" type="button" data-close>Close</button></div>
+      </dialog>
+
+      <dialog class="modal modal-small" id="delete-modal" aria-labelledby="delete-title" aria-describedby="delete-text">
+        <div class="modal-head"><h2 id="delete-title">Delete student?</h2></div>
+        <div class="modal-body"><p id="delete-text"></p></div>
+        <div class="modal-foot">
+          <button class="btn" type="button" data-close autofocus>Cancel</button>
+          <button class="btn btn-danger" type="button" id="confirm-delete">Delete</button>
+        </div>
+      </dialog>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toasts" popover="manual" aria-live="polite"></div>
+  <noscript><p class="noscript">This application needs JavaScript.</p></noscript>
+  <script src="js/validation.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/students.js"></script>
+</body>
+</html>

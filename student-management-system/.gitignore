@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Local database (re-created with sample data on first run)
+database/*.db
+database/*.db-journal
+
+# Environment, editors, OS
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
